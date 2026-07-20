@@ -1,0 +1,4 @@
+requests>=2.31
+dnspython>=2.6
+flask>=3.0
+pyjarm>=0.0.5

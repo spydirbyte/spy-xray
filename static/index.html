@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SPY-XRAY, by spydirbyte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="nav">
+      <div class="nav-brand"><span class="nav-mark">&#9670;</span> SPY-XRAY</div>
+      <span class="nav-sub">by spydirbyte, running locally</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">cloudflare origin exposure checker</p>
+      <h1>See through the shield to what's actually back there.</h1>
+      <p class="hero-sub">
+        Checks certificate transparency logs, common subdomains, and SPF
+        records against Cloudflare's published IP ranges, then verifies
+        candidate IPs actually serve your site before calling them a
+        finding. Disclosure only, tells you what's exposed and how to
+        fix it.
+      </p>
+
+      <div class="mode-tabs">
+        <button id="tab-single" class="mode-tab mode-tab-active">single domain</button>
+        <button id="tab-batch" class="mode-tab">batch</button>
+      </div>
+
+      <div id="single-mode">
+        <div class="search-row">
+          <input id="domain-input" class="domain-input" placeholder="example.com" autocomplete="off" />
+          <button id="scan-button" class="scan-button">hunt</button>
+        </div>
+        <label class="deep-toggle">
+          <input type="checkbox" id="deep-checkbox" />
+          <span>deep scan: screenshots, TLS fingerprint match, common ports on confirmed exposures, slower</span>
+        </label>
+        <p id="input-error" class="input-error"></p>
+      </div>
+
+      <div id="batch-mode" style="display:none;">
+        <div class="batch-input-row">
+          <label class="file-upload-button" for="batch-file-input">
+            upload .txt
+            <input type="file" id="batch-file-input" accept=".txt" hidden />
+          </label>
+          <span class="batch-hint">one domain per line, or paste below</span>
+        </div>
+        <textarea id="batch-textarea" class="batch-textarea" placeholder="example.com&#10;anotherdomain.com&#10;thirddomain.com" rows="5"></textarea>
+        <label class="deep-toggle">
+          <input type="checkbox" id="batch-deep-checkbox" />
+          <span>deep scan every domain: screenshots, TLS fingerprint match, common ports, much slower</span>
+        </label>
+        <div class="batch-controls">
+          <button id="batch-scan-button" class="scan-button">scan all</button>
+          <button id="batch-cancel-button" class="batch-cancel-button" style="display:none;">cancel</button>
+          <span id="batch-progress" class="batch-progress"></span>
+        </div>
+        <p id="batch-error" class="input-error"></p>
+      </div>
+    </section>
+
+    <section class="section" id="batch-results-section" style="display:none;">
+      <div class="results-header">
+        <h2>batch results</h2>
+        <button id="batch-export-button" class="export-button">export CSV</button>
+      </div>
+      <div id="batch-table" class="batch-table"></div>
+    </section>
+
+    <section class="section" id="radar-section" style="display:none;">
+      <div class="scan-overview">
+        <div class="graph-panel">
+          <div class="panel-label">scan graph</div>
+          <svg id="graph" class="graph-svg" viewBox="0 0 420 420"></svg>
+        </div>
+        <div class="gauge-panel">
+          <div class="panel-label">exposure score</div>
+          <svg id="gauge" class="gauge-svg" viewBox="0 0 200 200"></svg>
+          <div id="gauge-delta" class="gauge-delta"></div>
+          <div class="step-log" id="step-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="map-section" style="display:none;">
+      <h2>where the exposure actually is</h2>
+      <div class="map-panel">
+        <svg id="geo-map" class="geo-map-svg" viewBox="0 0 800 400"></svg>
+      </div>
+    </section>
+
+    <section class="section" id="results-section" style="display:none;">
+      <div class="results-header">
+        <h2 id="results-title">findings</h2>
+        <div id="results-summary" class="results-summary"></div>
+      </div>
+      <div id="findings-feed" class="findings-feed"></div>
+      <div id="clean-state" class="clean-state" style="display:none;">
+        <p>no exposed origin IPs found across checked subdomains, certificate
+        transparency logs, or SPF records.</p>
+        <p class="clean-note">that's a good sign, but this only checks common
+        patterns, it isn't a guarantee.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>run against domains you own or have permission to test</span>
+      <a href="https://github.com/spydirbyte/spy-xray" target="_blank" rel="noreferrer">github.com/spydirbyte</a>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
